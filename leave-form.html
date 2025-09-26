@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Employee Leave Request Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="h-screen w-screen overflow-hidden">
+
+  
+  <div class="absolute inset-0 bg-cover bg-center" 
+       style="background-image: url('office3.jpg');">
+    <div class="absolute inset-0 bg-black/20"></div> 
+  </div>
+
+  
+  <div class="relative flex items-center justify-center h-screen px-4">
+    <div class="bg-white/30 backdrop-blur-xl border border-white/40 rounded-2xl shadow-lg w-full max-w-md max-h-[90vh] overflow-y-auto p-6">
+      
+
+      <h2 class="text-2xl font-bold text-black mb-6 text-center">Employee Leave Request</h2>
+
+      
+      <form id="leaveForm" class="space-y-4 text-black">
+        <div>
+          <label class="block mb-1">Employee Id</label>
+          <input type="number" name="Employee Id" required 
+                 class="w-full p-2 border border-gray-400 rounded bg-white/40 placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400">
+        </div>
+
+        <div>
+          <label class="block mb-1">Name</label>
+          <input type="text" name="name" required 
+                 class="w-full p-2 border border-gray-400 rounded bg-white/40 placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400">
+        </div>
+
+        <div>
+          <label class="block mb-1">Email</label>
+          <input type="email" name="email" required 
+                 class="w-full p-2 border border-gray-400 rounded bg-white/40 placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400">
+        </div>
+
+        <div>
+          <label class="block mb-1">HR Email</label>
+          <input type="email" name="hr_email" required 
+                 class="w-full p-2 border border-gray-400 rounded bg-white/40 placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400">
+        </div>
+
+        <div>
+          <label class="block mb-1">Leave Type</label>
+          <select name="leave_type" required 
+                  class="w-full p-2 border border-gray-400 rounded bg-white/40 text-black focus:outline-none focus:ring-2 focus:ring-blue-400">
+            <option>Sick Leave</option>
+            <option>Casual Leave</option>
+            <option>Annual Leave</option>
+            <option>Emergency Leave</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block mb-1">From Date</label>
+          <input type="date" name="from_date" required 
+                 class="w-full p-2 border border-gray-400 rounded bg-white/40 text-black focus:outline-none focus:ring-2 focus:ring-blue-400">
+        </div>
+
+        <div>
+          <label class="block mb-1">To Date</label>
+          <input type="date" name="to_date" required 
+                 class="w-full p-2 border border-gray-400 rounded bg-white/40 text-black focus:outline-none focus:ring-2 focus:ring-blue-400">
+        </div>
+
+        <div>
+          <label class="block mb-1">Reason</label>
+          <textarea name="reason" required 
+                    class="w-full p-2 border border-gray-400 rounded bg-white/40 placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-blue-400"></textarea>
+        </div>
+
+        <button type="submit" class="w-full bg-blue-600/80 hover:bg-blue-700 text-white p-2 rounded font-semibold transition duration-300">Submit</button>
+
+        <p id="result" class="mt-4 text-center text-red-600 font-medium"></p>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("leaveForm");
+    const result = document.getElementById("result");
+
+    form.addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const formData = new FormData(form);
+      const data = Object.fromEntries(formData.entries());
+
+      try {
+        const response = await fetch("http://localhost:5678/webhook-test/leave-requests", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+
+        if (response.ok) {
+          result.textContent = "Leave request submitted successfully.";
+          form.reset();
+        } else {
+          result.textContent = "Submission failed. Try again.";
+        }
+      } catch (error) {
+        result.textContent = "Error connecting to server.";
+        console.error(error);
+      }
+    });
+  </script>
+</body>
+</html>
